@@ -1,0 +1,80 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  email        String       @unique
+  phone        String?      @unique
+  fullName     String       @map("full_name")
+  passwordHash String       @map("password_hash")
+  platformRole String?      @map("platform_role")
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  sessions     Session[]
+  memberships  ShopMember[]
+  auditLogs    AuditLog[]
+
+  @@map("users")
+}
+
+model Session {
+  id          String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  refreshHash String    @map("refresh_hash")
+  device      String
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastUsedAt  DateTime  @default(now()) @map("last_used_at") @db.Timestamptz(3)
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt   DateTime? @map("revoked_at") @db.Timestamptz(3)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model Shop {
+  id         String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  name       String
+  slug       String       @unique
+  status     String       @default("pending")
+  reviewNote String?      @map("review_note")
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  members    ShopMember[]
+
+  @@index([status, id])
+  @@map("shops")
+}
+
+model ShopMember {
+  shopId    String   @map("shop_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  role      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  shop      Shop     @relation(fields: [shopId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@id([shopId, userId])
+  @@index([userId])
+  @@map("shop_members")
+}
+
+model AuditLog {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  actorId   String   @map("actor_id") @db.Uuid
+  action    String
+  target    String
+  ip        String?
+  metadata  Json     @default("{}")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  actor     User     @relation(fields: [actorId], references: [id])
+
+  @@index([target, createdAt])
+  @@map("audit_logs")
+}

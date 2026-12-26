@@ -1,0 +1,23 @@
+# Dependencies and build output
+node_modules/
+dist/
+.next/
+.turbo/
+.expo/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+packages/db/src/generated/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local notes, only the README is published
+*.md
+!/README.md
+
+# Local settings
+*.local.json
+.DS_Store

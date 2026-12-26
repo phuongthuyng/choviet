@@ -2,9 +2,17 @@
 
 A multi-vendor marketplace for Vietnam. Buyers pay once for items from several shops, and the platform splits the order, tracks the money for each shop and pays them out.
 
-**Status:** in design. No runnable code yet.
+**Status:** early development. Accounts, sessions and shop onboarding work. Catalog and checkout come next.
 
 ![System architecture](docs/diagrams/01-architecture.png)
+
+## What works today
+
+- **Accounts:** Argon2id passwords, 15-minute access tokens, single-use refresh tokens. Reusing a refresh token revokes the session.
+- **Devices:** list signed-in devices and sign out any of them, effective immediately
+- **Shops:** open a shop, then a moderator approves or rejects it with a reason
+- **Access control:** platform and shop roles. Data that belongs to someone else returns 404.
+- **Audit log:** append-only, enforced by a database trigger
 
 ## Planned scope
 
@@ -17,7 +25,33 @@ A multi-vendor marketplace for Vietnam. Buyers pay once for items from several s
 
 ## Tech stack
 
-TypeScript, Next.js, NestJS, Expo, PostgreSQL, Prisma, Redis, BullMQ, Meilisearch, Socket.IO, Docker
+**In use:** TypeScript, NestJS, Next.js, Tailwind CSS, PostgreSQL, Prisma, Zod, Vitest, Testcontainers, Turborepo, Docker
+
+**Planned:** Redis, BullMQ, Meilisearch, pgvector, Socket.IO, Expo
+
+## Run locally
+
+Requires Node.js 22.18+, pnpm 10 and Docker.
+
+```sh
+pnpm install
+cp .env.example .env    # then set AUTH_SECRET, e.g. openssl rand -hex 32
+docker compose up -d --wait
+pnpm build
+pnpm db:migrate
+pnpm db:seed
+pnpm dev
+```
+
+| App | URL |
+| --- | --- |
+| Buyer web | http://localhost:3100 |
+| Seller and admin console | http://localhost:3101 |
+| API | http://localhost:4100 |
+
+The seed creates `buyer@choviet.test`, `seller@choviet.test` and `admin@choviet.test`. Their password is `SEED_PASSWORD` in `.env`.
+
+`pnpm test` runs the API tests against a real PostgreSQL started in Docker.
 
 ## Design
 

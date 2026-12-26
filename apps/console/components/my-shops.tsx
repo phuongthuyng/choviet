@@ -2,6 +2,7 @@
 
 import type { MyShop, ShopStatus } from '@choviet/contracts';
 import { Badge, Button, Card, Field, Notice, type Tone, api, useSubmit } from '@choviet/ui';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 const statuses: Record<ShopStatus, { label: string; tone: Tone }> = {
@@ -43,7 +44,17 @@ export function MyShops() {
                     <p className="mt-1 text-sm text-danger">Lý do: {shop.reviewNote}</p>
                   )}
                 </div>
-                <Badge tone={statuses[shop.status].tone}>{statuses[shop.status].label}</Badge>
+                <div className="flex items-center gap-4">
+                  {shop.role === 'owner' && shop.status === 'active' && (
+                    <Link
+                      href={`/shop/${shop.id}/san-pham`}
+                      className="text-sm font-semibold text-accent"
+                    >
+                      Quản lý sản phẩm
+                    </Link>
+                  )}
+                  <Badge tone={statuses[shop.status].tone}>{statuses[shop.status].label}</Badge>
+                </div>
               </li>
             ))}
           </ul>

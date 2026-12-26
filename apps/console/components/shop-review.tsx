@@ -1,13 +1,14 @@
 'use client';
 
 import type { Page, Shop } from '@choviet/contracts';
-import { Button, Card, Field, Notice, api, useSession, useSubmit } from '@choviet/ui';
+import { Button, Card, Notice, api, useSession, useSubmit } from '@choviet/ui';
 import { useEffect, useState } from 'react';
-import { canReviewShops } from './permissions';
+import { canReview } from './permissions';
+import { RejectForm } from './reject-form';
 
 export function ShopReview() {
   const { user } = useSession();
-  const allowed = user !== null && canReviewShops(user);
+  const allowed = user !== null && canReview(user);
   const [shops, setShops] = useState<Shop[] | null>(null);
   const [cursor, setCursor] = useState<string | null>(null);
   const { pending, error, submit } = useSubmit();
@@ -85,29 +86,17 @@ function ShopReviewCard({ shop, onReviewed }: { shop: Shop; onReviewed: () => vo
       </div>
       {error && !error.fields.reason && <Notice tone="danger">{error.message}</Notice>}
       {rejecting && (
-        <form
-          className="grid gap-3"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const input = Object.fromEntries(new FormData(event.currentTarget));
+        <RejectForm
+          hint="Chủ Shop sẽ đọc được lý do này"
+          pending={pending}
+          error={error}
+          onReject={(reason) =>
             void submit(async () => {
-              await api(`/v1/admin/shops/${shop.id}/reject`, 'POST', input);
+              await api(`/v1/admin/shops/${shop.id}/reject`, 'POST', { reason });
               onReviewed();
-            });
-          }}
-        >
-          <Field
-            label="Lý do từ chối"
-            name="reason"
-            required
-            maxLength={500}
-            hint="Chủ Shop sẽ đọc được lý do này"
-            error={error?.fields.reason}
-          />
-          <Button type="submit" variant="danger" disabled={pending} className="justify-self-start">
-            Xác nhận từ chối
-          </Button>
-        </form>
+            })
+          }
+        />
       )}
     </Card>
   );

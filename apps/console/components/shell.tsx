@@ -4,7 +4,7 @@ import { Button, Logo, Notice, api, useSession, useSubmit } from '@choviet/ui';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { type ReactNode, useEffect } from 'react';
-import { canReviewShops } from './permissions';
+import { canReview } from './permissions';
 
 export function Shell({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -28,7 +28,12 @@ export function Shell({ children }: { children: ReactNode }) {
 
   const links = [
     { href: '/', label: 'Shop của tôi' },
-    ...(canReviewShops(user) ? [{ href: '/quan-tri/shop', label: 'Duyệt Shop' }] : []),
+    ...(canReview(user)
+      ? [
+          { href: '/quan-tri/shop', label: 'Duyệt Shop' },
+          { href: '/quan-tri/san-pham', label: 'Duyệt sản phẩm' },
+        ]
+      : []),
   ];
 
   return (

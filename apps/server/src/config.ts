@@ -5,6 +5,7 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
   AUTH_SECRET: z.string().min(32),
   PORT: z.coerce.number().int().default(4100),
+  STORAGE_DIR: z.string().default('.data/uploads'),
   WEB_ORIGINS: z
     .string()
     .default('')

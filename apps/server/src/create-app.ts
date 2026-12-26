@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { resolve } from 'node:path';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
@@ -16,6 +17,12 @@ export async function createApp(config: AppConfig): Promise<NestExpressApplicati
   app.useLogger(logger);
   app.disable('x-powered-by');
   app.set('trust proxy', 'loopback, uniquelocal');
+  app.useStaticAssets(resolve(config.STORAGE_DIR), {
+    prefix: '/media/',
+    index: false,
+    immutable: true,
+    maxAge: '365d',
+  });
   app.use(cookieParser());
   app.use(checkOrigin(config.WEB_ORIGINS));
   app.useGlobalFilters(new ErrorFilter(logger));

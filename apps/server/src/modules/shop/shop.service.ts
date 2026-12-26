@@ -17,6 +17,8 @@ export interface Reviewer {
   ip?: string;
 }
 
+export type ShopSummary = Pick<Shop, 'id' | 'name' | 'slug'>;
+
 interface ShopRow {
   id: string;
   name: string;
@@ -70,6 +72,27 @@ export class ShopService {
     });
     if (!row) throw notFound();
     return { ...toShop(row.shop), role: row.role as ShopRole };
+  }
+
+  async requireOwner(userId: string, shopId: string): Promise<MyShop> {
+    const shop = await this.getMine(userId, shopId);
+    if (shop.role !== 'owner') throw notFound();
+    return shop;
+  }
+
+  async requireActiveOwner(userId: string, shopId: string): Promise<void> {
+    const shop = await this.requireOwner(userId, shopId);
+    if (shop.status !== 'active') {
+      throw new AppError(409, 'SHOP_NOT_ACTIVE', 'Shop cần được duyệt trước khi đăng bán');
+    }
+  }
+
+  async findActive(ids: string[]): Promise<Map<string, ShopSummary>> {
+    const rows = await this.db.client.shop.findMany({
+      where: { id: { in: ids }, status: 'active' },
+      select: { id: true, name: true, slug: true },
+    });
+    return new Map(rows.map((row) => [row.id, row]));
   }
 
   async listForReview({ status, cursor, limit }: ListShopsQuery): Promise<Page<Shop>> {

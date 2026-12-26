@@ -15,7 +15,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:migrate": "pnpm --filter @choviet/db migrate",
-    "db:seed": "pnpm --filter @choviet/db seed"
+    "db:seed": "pnpm --filter @choviet/server seed"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

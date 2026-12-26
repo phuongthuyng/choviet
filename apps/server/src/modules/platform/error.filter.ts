@@ -13,6 +13,7 @@ function toAppError(exception: unknown): AppError | undefined {
   if (exception instanceof AppError) return exception;
   if (!(exception instanceof HttpException) || exception.getStatus() >= 500) return undefined;
   if (exception.getStatus() === 404) return notFound();
+  if (exception.getStatus() === 413) return new AppError(413, 'FILE_TOO_LARGE', 'Tệp quá lớn');
   return new AppError(
     exception.getStatus(),
     'BAD_REQUEST' satisfies ErrorCode,

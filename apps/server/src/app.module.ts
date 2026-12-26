@@ -2,6 +2,7 @@ import { type DynamicModule, Module } from '@nestjs/common';
 import { LoggerModule } from 'nestjs-pino';
 import type { AppConfig } from './config.js';
 import { HealthController } from './health.controller.js';
+import { CatalogModule } from './modules/catalog/index.js';
 import { IdentityModule } from './modules/identity/index.js';
 import { PlatformModule } from './modules/platform/index.js';
 import { ShopModule } from './modules/shop/index.js';
@@ -25,6 +26,7 @@ export class AppModule {
         PlatformModule.register(config),
         IdentityModule,
         ShopModule,
+        CatalogModule,
       ],
       controllers: [HealthController],
     };

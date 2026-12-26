@@ -1,4 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type { User } from '@choviet/contracts';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request, { type Test } from 'supertest';
@@ -16,6 +19,7 @@ export async function startApp() {
       NODE_ENV: 'test',
       DATABASE_URL: inject('databaseUrl'),
       AUTH_SECRET: randomBytes(32).toString('hex'),
+      STORAGE_DIR: mkdtempSync(join(tmpdir(), 'choviet-')),
       WEB_ORIGINS: ORIGIN,
     }),
   );
@@ -57,6 +61,10 @@ export class Client {
 
   post(path: string): Test {
     return this.prepare(request(this.app.getHttpServer()).post(path));
+  }
+
+  put(path: string): Test {
+    return this.prepare(request(this.app.getHttpServer()).put(path));
   }
 
   delete(path: string): Test {

@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { Be_Vietnam_Pro } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { Header } from '@/components/header';
+import { SearchForm } from '@/components/search-form';
 import './globals.css';
 
 const font = Be_Vietnam_Pro({
@@ -21,7 +22,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="vi" className={font.variable}>
       <body>
         <SessionProvider>
-          <Header />
+          <Header search={<SearchForm />} />
           <main>{children}</main>
         </SessionProvider>
       </body>

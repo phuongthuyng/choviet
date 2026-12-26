@@ -2,8 +2,9 @@
 
 import { Button, Logo, api, useSession, useSubmit } from '@choviet/ui';
 import Link from 'next/link';
+import { type ReactNode, Suspense } from 'react';
 
-export function Header() {
+export function Header({ search }: { search: ReactNode }) {
   const { status, user, setUser } = useSession();
   const { pending, submit } = useSubmit();
 
@@ -13,6 +14,7 @@ export function Header() {
         <Link href="/" aria-label="Trang chủ Chợ Việt">
           <Logo className="h-9" />
         </Link>
+        <Suspense>{search}</Suspense>
         <nav
           aria-label="Tài khoản"
           className="flex min-h-10 items-center gap-4 text-sm font-semibold"

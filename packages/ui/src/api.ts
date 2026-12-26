@@ -22,11 +22,16 @@ function csrfToken(): string | undefined {
 
 async function send(path: string, method: string, body?: unknown): Promise<Response> {
   const headers = new Headers();
-  if (body !== undefined) headers.set('Content-Type', 'application/json');
+  const isForm = body instanceof FormData;
+  if (body !== undefined && !isForm) headers.set('Content-Type', 'application/json');
   const csrf = csrfToken();
   if (csrf) headers.set('X-CSRF-Token', csrf);
   try {
-    return await fetch(`/api${path}`, { method, headers, body: JSON.stringify(body) });
+    return await fetch(`/api${path}`, {
+      method,
+      headers,
+      body: isForm ? body : JSON.stringify(body),
+    });
   } catch {
     throw new ApiError(offline);
   }

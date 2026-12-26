@@ -6,7 +6,10 @@ const config: NextConfig = {
   poweredByHeader: false,
   transpilePackages: ['@choviet/ui'],
   // The API is served under the page's own origin, so login cookies stay first-party.
-  rewrites: async () => [{ source: '/api/:path*', destination: `${apiUrl}/:path*` }],
+  rewrites: async () => [
+    { source: '/api/:path*', destination: `${apiUrl}/:path*` },
+    { source: '/media/:path*', destination: `${apiUrl}/media/:path*` },
+  ],
   headers: async () => [
     {
       source: '/:path*',

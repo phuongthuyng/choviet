@@ -26,33 +26,69 @@ export function Button({
   );
 }
 
-interface FieldProps extends ComponentProps<'input'> {
+interface FieldText {
   label: string;
   hint?: string;
   error?: string;
 }
 
-export function Field({ label, hint, error, ...props }: FieldProps) {
-  const id = useId();
+const inputStyle =
+  'w-full rounded-lg border border-line bg-surface px-3 py-2.5 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 aria-invalid:border-danger';
+
+function FieldFrame({
+  id,
+  label,
+  hint,
+  error,
+  children,
+}: FieldText & { id: string; children: ReactNode }) {
   const note = error ?? hint;
   return (
-    <div className="grid gap-1.5">
+    <div className="grid content-start gap-1.5">
       <label htmlFor={id} className="text-xs font-semibold text-ink-soft">
         {label}
       </label>
-      <input
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={note ? `${id}-note` : undefined}
-        className="w-full rounded-lg border border-line bg-surface px-3 py-2.5 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 aria-invalid:border-danger"
-        {...props}
-      />
+      {children}
       {note && (
         <p id={`${id}-note`} className={`text-xs ${error ? 'text-danger' : 'text-ink-soft'}`}>
           {note}
         </p>
       )}
     </div>
+  );
+}
+
+const inputProps = (id: string, { hint, error }: Pick<FieldText, 'hint' | 'error'>) => ({
+  id,
+  className: inputStyle,
+  'aria-invalid': error ? true : undefined,
+  'aria-describedby': hint || error ? `${id}-note` : undefined,
+});
+
+export function Field({ label, hint, error, ...props }: FieldText & ComponentProps<'input'>) {
+  const id = useId();
+  return (
+    <FieldFrame {...{ id, label, hint, error }}>
+      <input {...inputProps(id, { hint, error })} {...props} />
+    </FieldFrame>
+  );
+}
+
+export function TextArea({ label, hint, error, ...props }: FieldText & ComponentProps<'textarea'>) {
+  const id = useId();
+  return (
+    <FieldFrame {...{ id, label, hint, error }}>
+      <textarea {...inputProps(id, { hint, error })} {...props} />
+    </FieldFrame>
+  );
+}
+
+export function Select({ label, hint, error, ...props }: FieldText & ComponentProps<'select'>) {
+  const id = useId();
+  return (
+    <FieldFrame {...{ id, label, hint, error }}>
+      <select {...inputProps(id, { hint, error })} {...props} />
+    </FieldFrame>
   );
 }
 
